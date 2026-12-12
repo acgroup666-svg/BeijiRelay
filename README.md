@@ -143,3 +143,7 @@ app/src/main/java/com/beiji/relay/
 ### 开源协议
 
 [MIT](LICENSE)
+
+---
+
+**Keywords / 关键词**：备用机 短信转发 来电转发 电量监控 应用通知转发 验证码转发 飞书机器人 飞书 Webhook 双卡短信转发 安卓备用机 · spare phone, SMS forwarding, call forwarding, battery monitoring, notification forwarding, verification code forwarding, Feishu bot, Lark webhook, dual SIM
