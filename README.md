@@ -1,8 +1,85 @@
-# 备机信使 · BeijiRelay
+# BeijiRelay · 备机信使
+
+[English](#english) · [中文](#中文)
+
+Forward **SMS, incoming calls, battery status, and app notifications** from a spare Android phone to Feishu (Lark) in real time, so everything is visible at a glance on your iPhone.
 
 把 Android 备用机上的**短信、来电、电量、应用通知**实时推送到飞书，在 iPhone 上一目了然。
 
-## 功能
+---
+
+## English
+
+### Features
+
+| Module | Description |
+| --- | --- |
+| 💬 SMS forwarding | Merges long (multi-part) SMS automatically, labels the receiving SIM slot (dual-SIM), shows the contact name |
+| 🔑 Verification codes | Extracts verification codes and puts them in the **notification title**, readable right on the iPhone lock screen |
+| 📞 Call forwarding | Pushes "incoming call" as soon as the phone rings; after hang-up pushes missed / answered (duration) / rejected / blocked |
+| 🔋 Battery monitoring | Three low-battery alerts (default 20% / 10% / 5%), charging / unplugged (debounced), fully charged, overheating (≥45°C), battery-life estimate |
+| 📊 Scheduled status reports | Battery, temperature, network, SIM, storage, uptime, messages forwarded today (every 1/3/6/12/24 hours) |
+| 🔔 App notification forwarding | Pick apps such as WeChat, QQ, or banking apps and forward their notifications too (30-second de-duplication) |
+| ⚙️ System events | Boot, shutdown, network recovery (messages queued offline are resent automatically) |
+| 🛰️ Remote commands | Text the spare phone from your iPhone: "状态" (status), "响铃" (ring — find the phone, rings even on silent), "帮助" (help) |
+| 🧱 No lost messages | Sends immediately first; on failure the message is persisted to a WorkManager queue and retried with exponential backoff (up to 25 times) |
+| 🛡️ Keep-alive | Foreground service + boot auto-start + 15-minute watchdog + battery-optimization whitelist + per-vendor auto-start shortcuts |
+
+Every Feishu message carries a footer with **live battery · network · device name · time**.
+
+### Getting started
+
+1. **Create a Feishu bot**: In Feishu, create a group (it can contain only you) → Group settings → Group bots → Add → Custom bot → copy the Webhook URL.
+   Enabling "signature verification" in the security settings is recommended; copy the secret too.
+2. **Install the APK** on the spare phone, open the Settings tab, paste the Webhook and secret, then tap "Save & test".
+3. Back on the Home tab, grant each permission (SMS, phone & call log, notifications, ignore battery optimization, auto-start).
+   - If Android shows "Restricted setting": App info → ⋮ (top right) → Allow restricted settings.
+   - On Chinese OEM ROMs, **lock the app** in the recents screen so it is not killed.
+4. **On iPhone**: Feishu → set that group's notifications to "All messages"; iOS Settings → Notifications → Feishu → Show Previews: "Always".
+
+### Download APK
+
+Prebuilt APKs are on the [Releases](../../releases) page (v1.0.0). Requires Android 8.0+ (minSdk 26).
+
+### Build
+
+```bash
+./gradlew assembleRelease   # output: app/build/outputs/apk/release/app-release.apk
+./gradlew testDebugUnitTest # unit tests (code extraction, signing, response parsing)
+```
+
+- minSdk 26 (Android 8.0), targetSdk 35 (Android 15)
+- Kotlin 2.0 + Jetpack Compose (Material 3) + WorkManager, no third-party networking library
+- Signing config is read from `keystore/keystore.properties` (falls back to debug signing when absent; see `keystore/keystore.properties.example`)
+
+### Project structure
+
+```
+app/src/main/java/com/beiji/relay/
+├── App.kt                    Startup: init, notification channels, scheduled jobs, service launch
+├── data/   Prefs, EventLog   Settings & forwarding log
+├── feishu/ Card, FeishuClient Card builder & Webhook client (signing / error explanations)
+├── core/   Dispatcher        Direct send + persistent retry queue
+│           BatteryWatcher    Battery alert logic
+│           DeviceStatus      Battery/network/SIM/storage & status card
+│           CodeExtractor     Verification-code extraction
+│           RemoteCommand     SMS remote commands & ring
+│           Workers           Scheduled status reports & watchdog
+│           KeepAlive         Keep-alive & vendor auto-start pages
+├── receiver/ Sms, Call, Boot
+├── service/  RelayService (foreground service), NotifyListener (notification forwarding)
+└── ui/       Compose UI: Home / Settings / Log / App picker
+```
+
+### License
+
+[MIT](LICENSE)
+
+---
+
+## 中文
+
+### 功能
 
 | 模块 | 说明 |
 | --- | --- |
@@ -19,7 +96,7 @@
 
 每条飞书消息底部都带有**实时电量 · 网络 · 设备名 · 时间**。
 
-## 使用步骤
+### 使用步骤
 
 1. **飞书建机器人**：飞书新建一个群（可以只有自己）→ 群设置 → 群机器人 → 添加 → 自定义机器人 → 复制 Webhook。
    安全设置推荐勾选「签名校验」，复制密钥。
@@ -29,7 +106,11 @@
    - 国产 ROM 请在多任务界面把本应用**加锁**。
 4. **iPhone**：飞书 → 该群消息通知设为「所有消息」；iOS 设置 → 通知 → 飞书 → 显示预览「始终」。
 
-## 构建
+### 下载 APK
+
+预编译 APK 见本仓库的 [Releases](../../releases) 页面（v1.0.0），需要 Android 8.0 以上（minSdk 26）。
+
+### 构建
 
 ```bash
 ./gradlew assembleRelease   # 输出 app/build/outputs/apk/release/app-release.apk
@@ -38,9 +119,9 @@
 
 - minSdk 26（Android 8.0），targetSdk 35（Android 15）
 - Kotlin 2.0 + Jetpack Compose (Material 3) + WorkManager，无第三方网络库
-- 签名配置读取 `keystore/keystore.properties`（不存在时使用 debug 签名）
+- 签名配置读取 `keystore/keystore.properties`（不存在时使用 debug 签名；模板见 `keystore/keystore.properties.example`）
 
-## 代码结构
+### 代码结构
 
 ```
 app/src/main/java/com/beiji/relay/
@@ -59,10 +140,6 @@ app/src/main/java/com/beiji/relay/
 └── ui/       Compose 界面：主页 / 设置 / 记录 / 应用选择
 ```
 
-## 下载 APK
-
-预编译 APK 见本仓库的 [Releases](../../releases) 页面（v1.0.0）。
-
-## 开源协议
+### 开源协议
 
 [MIT](LICENSE)
