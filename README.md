@@ -146,4 +146,4 @@ app/src/main/java/com/beiji/relay/
 
 ---
 
-**Keywords / 关键词**：备用机 短信转发 来电转发 电量监控 应用通知转发 验证码转发 飞书机器人 飞书 Webhook 双卡短信转发 安卓备用机 · spare phone, SMS forwarding, call forwarding, battery monitoring, notification forwarding, verification code forwarding, Feishu bot, Lark webhook, dual SIM
+**Keywords / 关键词**：备用机 短信转发 app消息转发 应用消息转发 app通知转发 应用通知转发 来电转发 验证码转发 电量低转发 低电量转发 低电量提醒 电量监控 飞书机器人 飞书 Webhook 双卡短信转发 安卓备用机 备用机消息转发 · spare phone, SMS forwarding, app notification forwarding, call forwarding, low battery alert, battery monitoring, verification code forwarding, Feishu bot, Lark webhook, dual SIM
